@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In – FoodBridge</title>
+  <meta name="description" content="Sign in or create your FoodBridge account to start donating or claiming surplus food." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+  <!-- Left Panel -->
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="gradient-blur gradient-blur-green" style="width:500px;height:500px;top:-100px;left:-100px;"></div>
+      <div class="gradient-blur gradient-blur-blue" style="width:300px;height:300px;bottom:0;right:0;"></div>
+      <div class="auth-left-content relative">
+        <a href="landing.html" class="auth-logo">
+          <div class="auth-logo-icon">🍃</div>
+          Food<span>Bridge</span>
+        </a>
+        <h2 class="auth-tagline">Fight Food Waste.<br/>Feed Communities.</h2>
+        <p class="auth-sub">Join thousands of restaurants and NGOs building a sustainable food ecosystem.</p>
+
+        <!-- Impact Stats -->
+        <div class="auth-stats">
+          <div class="auth-stat">
+            <div class="auth-stat-num">10,500+</div>
+            <div class="auth-stat-lbl">kg Food Saved</div>
+          </div>
+          <div class="auth-stat">
+            <div class="auth-stat-num">845</div>
+            <div class="auth-stat-lbl">Donations Done</div>
+          </div>
+          <div class="auth-stat">
+            <div class="auth-stat-num">520+</div>
+            <div class="auth-stat-lbl">Partners</div>
+          </div>
+        </div>
+
+        <!-- Testimonial -->
+        <div class="auth-testimonial">
+          <div class="stars">★★★★★</div>
+          <p>"FoodBridge helped us donate 50+ meals per week effortlessly."</p>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
+            <div class="author-avatar" style="width:36px;height:36px;font-size:0.75rem;background:linear-gradient(135deg,#22c55e,#14b8a6);">MR</div>
+            <div>
+              <div style="font-size:0.85rem;font-weight:600;">Marco Rossi</div>
+              <div style="font-size:0.75rem;color:var(--clr-text-dim);">Bella Italia Restaurant</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Auth Form -->
+    <div class="auth-right">
+      <div class="auth-form-container">
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+          <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Create Account</button>
+        </div>
+
+        <!-- Alert Area -->
+        <div id="auth-alert"></div>
+
+        <!-- LOGIN FORM -->
+        <div id="form-login" class="auth-panel active">
+          <div class="auth-header">
+            <h1>Welcome back 👋</h1>
+            <p>Sign in to your FoodBridge account</p>
+          </div>
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email Address <span>*</span></label>
+              <div class="form-control-icon">
+                <span class="icon">📧</span>
+                <input id="login-email" type="email" class="form-control" placeholder="you@example.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password <span>*</span></label>
+              <div class="form-control-icon">
+                <span class="icon">🔒</span>
+                <input id="login-password" type="password" class="form-control" placeholder="••••••••" required style="padding-right:3rem;" />
+                <button type="button" class="password-toggle" onclick="togglePassword('login-password', this)">👁️</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:var(--spacing-lg)">
+              <a href="#" style="font-size:0.82rem;color:var(--clr-primary);">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit">
+              <span id="login-btn-text">Sign In</span>
+              <span id="login-spinner" class="spinner" style="display:none;"></span>
+            </button>
+          </form>
+          <p class="auth-switch">
+            Don't have an account? <a href="#" onclick="switchTab('register')">Create one free</a>
+          </p>
+
+          <!-- Demo logins -->
+          <div class="demo-logins">
+            <p class="demo-label">Demo Accounts</p>
+            <div class="demo-btns">
+              <button class="demo-btn" onclick="fillDemo('restaurant@demo.com','demo123')">🍽️ Restaurant</button>
+              <button class="demo-btn" onclick="fillDemo('ngo@demo.com','demo123')">💚 NGO</button>
+              <button class="demo-btn" onclick="fillDemo('admin@demo.com','demo123')">🛡️ Admin</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="form-register" class="auth-panel" style="display:none;">
+          <div class="auth-header">
+            <h1>Join FoodBridge 🌱</h1>
+            <p>Create your free account in 2 minutes</p>
+          </div>
+          <form id="register-form" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label class="form-label" for="reg-role">Account Type <span>*</span></label>
+              <div class="role-selector">
+                <label class="role-option" id="role-restaurant">
+                  <input type="radio" name="role" value="RESTAURANT" checked />
+                  <div class="role-opt-inner">
+                    <span class="role-opt-icon">🍽️</span>
+                    <span class="role-opt-label">Restaurant</span>
+                  </div>
+                </label>
+                <label class="role-option" id="role-ngo">
+                  <input type="radio" name="role" value="NGO" />
+                  <div class="role-opt-inner">
+                    <span class="role-opt-icon">💚</span>
+                    <span class="role-opt-label">NGO</span>
+                  </div>
+                </label>
+                <label class="role-option" id="role-admin">
+                  <input type="radio" name="role" value="ADMIN" />
+                  <div class="role-opt-inner">
+                    <span class="role-opt-icon">🛡️</span>
+                    <span class="role-opt-label">Admin</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="reg-email">Email <span>*</span></label>
+                <input id="reg-email" type="email" class="form-control" placeholder="you@example.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-org">Organization Name <span>*</span></label>
+                <input id="reg-org" type="text" class="form-control" placeholder="Your Org Name" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="reg-password">Password <span>*</span></label>
+                <div class="form-control-icon">
+                  <span class="icon">🔒</span>
+                  <input id="reg-password" type="password" class="form-control" placeholder="Min. 8 characters" required />
+                  <button type="button" class="password-toggle" onclick="togglePassword('reg-password', this)">👁️</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-phone">Phone Number <span>*</span></label>
+                <input id="reg-phone" type="tel" class="form-control" placeholder="+1 234 567 8900" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-address">Address <span>*</span></label>
+              <input id="reg-address" type="text" class="form-control" placeholder="123 Main Street, City" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="reg-lat">Latitude <span>*</span></label>
+                <input id="reg-lat" type="number" step="any" class="form-control" placeholder="40.7128" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-lon">Longitude <span>*</span></label>
+                <input id="reg-lon" type="number" step="any" class="form-control" placeholder="-74.0060" required />
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-block btn-sm mb-md" onclick="getLocation()">
+              📍 Use My Current Location
+            </button>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="register-submit">
+              <span id="register-btn-text">Create Account</span>
+              <span id="register-spinner" class="spinner" style="display:none;"></span>
+            </button>
+          </form>
+          <p class="auth-switch">
+            Already have an account? <a href="#" onclick="switchTab('login')">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

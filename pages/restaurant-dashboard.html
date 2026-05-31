@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Dashboard – FoodBridge</title>
+  <meta name="description" content="Manage your food listings, track donations, and measure your environmental impact." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="icon">🍃</div>
+        Food<span style="color:var(--clr-primary)">Bridge</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <a href="restaurant-dashboard.html" class="sidebar-link active" id="nav-overview">
+          <span class="icon">📊</span> Dashboard
+        </a>
+        <div class="sidebar-section-label">Food Management</div>
+        <a href="#listings" class="sidebar-link" id="nav-listings" onclick="showSection('listings', this)">
+          <span class="icon">🍽️</span> My Listings
+          <span class="badge-count" id="listings-count">0</span>
+        </a>
+        <a href="#new-listing" class="sidebar-link" id="nav-new" onclick="showSection('new-listing', this)">
+          <span class="icon">➕</span> New Listing
+        </a>
+        <div class="sidebar-section-label">History</div>
+        <a href="#history" class="sidebar-link" id="nav-history" onclick="showSection('history', this)">
+          <span class="icon">📋</span> Donation History
+        </a>
+        <div class="sidebar-section-label">Account</div>
+        <a href="#notifications" class="sidebar-link" id="nav-notifs" onclick="showSection('notifications', this)">
+          <span class="icon">🔔</span> Notifications
+          <span class="badge-count" id="notif-count" style="display:none;">3</span>
+        </a>
+        <a href="#profile" class="sidebar-link" id="nav-profile" onclick="showSection('profile', this)">
+          <span class="icon">👤</span> Profile
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebar-user">
+          <div class="sidebar-avatar" id="sidebar-avatar">R</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebar-name">Restaurant</div>
+            <div class="sidebar-user-role">Restaurant</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block mt-md" onclick="logout()" style="justify-content:center;">
+          🚪 Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- Top bar -->
+      <div class="top-bar">
+        <button class="btn btn-ghost btn-icon" id="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+        <div style="flex:1"></div>
+        <div class="flex items-center gap-md">
+          <div class="notification-btn" onclick="showSection('notifications', document.getElementById('nav-notifs'))">
+            🔔
+            <div class="notification-dot" id="notif-dot"></div>
+          </div>
+          <div class="sidebar-avatar" id="topbar-avatar" style="cursor:pointer;" onclick="showSection('profile', document.getElementById('nav-profile'))">R</div>
+        </div>
+      </div>
+
+      <!-- === DASHBOARD OVERVIEW === -->
+      <section id="section-overview" class="dashboard-section active">
+        <div class="page-header">
+          <h1>Good morning! 👨‍🍳</h1>
+          <p>Here's how your donations are making an impact today.</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-4 gap-lg mb-2xl" id="stats-grid">
+          <div class="stats-card animate-fade-in-up">
+            <div class="stat-icon green">🍽️</div>
+            <div>
+              <div class="stat-value gradient-text" id="stat-active">—</div>
+              <div class="stat-label">Active Listings</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-100">
+            <div class="stat-icon orange">📦</div>
+            <div>
+              <div class="stat-value gradient-text-warm" id="stat-total">—</div>
+              <div class="stat-label">Total Donations</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-200">
+            <div class="stat-icon teal">🌿</div>
+            <div>
+              <div class="stat-value gradient-text" id="stat-foodSaved">—</div>
+              <div class="stat-label">kg Food Saved</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-300">
+            <div class="stat-icon purple">☁️</div>
+            <div>
+              <div class="stat-value" id="stat-co2" style="font-family:var(--font-primary);font-size:1.75rem;font-weight:800;">—</div>
+              <div class="stat-label">kg CO₂ Prevented</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Listings + Quick Post -->
+        <div class="grid grid-2 gap-xl">
+          <div class="card">
+            <div class="flex justify-between items-center mb-lg">
+              <h3 style="font-size:1rem;font-weight:700;">Recent Listings</h3>
+              <button class="btn btn-outline btn-sm" onclick="showSection('listings', document.getElementById('nav-listings'))">View All</button>
+            </div>
+            <div id="recent-listings-list">
+              <div class="empty-state">
+                <div class="empty-icon">🍽️</div>
+                <p>No listings yet</p>
+                <button class="btn btn-primary btn-sm mt-md" onclick="showSection('new-listing', document.getElementById('nav-new'))">Post First Listing</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Impact Card -->
+          <div class="impact-visual-card card" style="background:linear-gradient(145deg,rgba(34,197,94,0.08),rgba(20,184,166,0.05));">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:var(--spacing-xl);">Your Environmental Impact 🌍</h3>
+            <div class="impact-meter">
+              <div class="im-row">
+                <div class="im-label">Food Saved</div>
+                <div class="im-bar">
+                  <div class="progress-bar" style="flex:1;"><div class="progress-fill" id="pb-food" style="width:0%"></div></div>
+                  <div class="im-value" id="im-food">0 kg</div>
+                </div>
+              </div>
+              <div class="im-row">
+                <div class="im-label">CO₂ Reduced</div>
+                <div class="im-bar">
+                  <div class="progress-bar" style="flex:1;"><div class="progress-fill" id="pb-co2" style="width:0%;background:linear-gradient(90deg,#8b5cf6,#6d28d9)"></div></div>
+                  <div class="im-value" id="im-co2">0 kg</div>
+                </div>
+              </div>
+              <div class="im-row">
+                <div class="im-label">Donations</div>
+                <div class="im-bar">
+                  <div class="progress-bar" style="flex:1;"><div class="progress-fill" id="pb-donations" style="width:0%;background:linear-gradient(90deg,#f97316,#e8630e)"></div></div>
+                  <div class="im-value" id="im-donations">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="tree-equivalent mt-xl">
+              <span class="tree-icon">🌳</span>
+              <span id="tree-text">Your donations are equivalent to planting <strong>0 trees</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === MY LISTINGS === -->
+      <section id="section-listings" class="dashboard-section">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h1>My Food Listings</h1>
+            <p>Manage your active and past food donation listings</p>
+          </div>
+          <button class="btn btn-primary" onclick="showSection('new-listing', document.getElementById('nav-new'))">
+            ➕ New Listing
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar mb-xl">
+          <div class="flex gap-sm flex-wrap">
+            <button class="filter-btn active" data-filter="ALL" onclick="filterListings('ALL', this)">All</button>
+            <button class="filter-btn" data-filter="AVAILABLE" onclick="filterListings('AVAILABLE', this)">Available</button>
+            <button class="filter-btn" data-filter="CLAIMED" onclick="filterListings('CLAIMED', this)">Claimed</button>
+            <button class="filter-btn" data-filter="DELIVERED" onclick="filterListings('DELIVERED', this)">Delivered</button>
+          </div>
+          <div class="input-group" style="max-width:280px;">
+            <input type="text" placeholder="Search food type..." id="search-listings" oninput="searchListings()" />
+            <span class="input-addon">🔍</span>
+          </div>
+        </div>
+
+        <!-- Listings Grid -->
+        <div class="food-cards-grid" id="listings-grid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- === NEW LISTING === -->
+      <section id="section-new-listing" class="dashboard-section">
+        <div class="page-header">
+          <h1>Post New Listing</h1>
+          <p>Share your surplus food with NGOs nearby</p>
+        </div>
+        <div class="form-container">
+          <div id="listing-alert"></div>
+          <form id="listing-form" onsubmit="submitListing(event)">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="food-type">Food Type <span>*</span></label>
+                <input id="food-type" type="text" class="form-control" placeholder="e.g. Fresh Salads, Pasta, Sandwiches" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="food-qty">Quantity <span>*</span></label>
+                <div class="input-group">
+                  <input id="food-qty" type="number" min="0.1" step="0.1" placeholder="e.g. 10" required />
+                  <span class="input-addon">
+                    <select id="food-unit" style="background:transparent;border:none;color:inherit;outline:none;font-size:0.85rem;cursor:pointer;">
+                      <option value="kg">kg</option>
+                      <option value="portions">portions</option>
+                      <option value="liters">liters</option>
+                      <option value="boxes">boxes</option>
+                      <option value="trays">trays</option>
+                    </select>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="expiry-time">Expiry Date & Time <span>*</span></label>
+                <input id="expiry-time" type="datetime-local" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pickup-deadline">Pickup Deadline <span>*</span></label>
+                <input id="pickup-deadline" type="datetime-local" class="form-control" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pick-time">Preferred Pickup Time</label>
+              <input id="pick-time" type="datetime-local" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="storage-req">Storage Requirements</label>
+              <input id="storage-req" type="text" class="form-control" placeholder="e.g. Keep refrigerated, Room temperature ok" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="description">Description</label>
+              <textarea id="description" class="form-control" rows="3" placeholder="Describe the food, condition, packaging, etc."></textarea>
+            </div>
+
+            <!-- Food type quick select -->
+            <div class="form-group">
+              <label class="form-label">Quick Food Categories</label>
+              <div class="food-category-chips">
+                <button type="button" class="chip" onclick="setFoodType('Fresh Vegetables')">🥦 Vegetables</button>
+                <button type="button" class="chip" onclick="setFoodType('Cooked Meals')">🍲 Cooked Meals</button>
+                <button type="button" class="chip" onclick="setFoodType('Bakery Items')">🍞 Bakery</button>
+                <button type="button" class="chip" onclick="setFoodType('Fruits')">🍎 Fruits</button>
+                <button type="button" class="chip" onclick="setFoodType('Dairy Products')">🥛 Dairy</button>
+                <button type="button" class="chip" onclick="setFoodType('Sandwiches & Wraps')">🥪 Sandwiches</button>
+                <button type="button" class="chip" onclick="setFoodType('Pasta & Rice')">🍝 Pasta/Rice</button>
+                <button type="button" class="chip" onclick="setFoodType('Soups & Stews')">🍜 Soups</button>
+              </div>
+            </div>
+
+            <div class="flex gap-md" style="justify-content:flex-end;margin-top:var(--spacing-xl)">
+              <button type="button" class="btn btn-outline" onclick="showSection('listings', document.getElementById('nav-listings'))">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-lg" id="submit-listing-btn">
+                <span id="submit-listing-text">🍽️ Post Listing</span>
+                <span id="submit-listing-spinner" class="spinner" style="display:none;"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- === HISTORY === -->
+      <section id="section-history" class="dashboard-section">
+        <div class="page-header">
+          <h1>Donation History</h1>
+          <p>Complete record of all your food donations</p>
+        </div>
+        <div class="table-wrapper">
+          <table id="history-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Food Type</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Listed On</th>
+                <th>Pickup Deadline</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:3rem;">
+                <div class="empty-state">
+                  <div class="empty-icon">📋</div>
+                  <p>No donation history yet</p>
+                </div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- === NOTIFICATIONS === -->
+      <section id="section-notifications" class="dashboard-section">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h1>Notifications</h1>
+            <p>Stay updated on your food listing activity</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="markAllRead()">✓ Mark All as Read</button>
+        </div>
+        <div class="notifications-list" id="notifications-list">
+          <div class="empty-state" style="padding:3rem;">
+            <div class="empty-icon">🔔</div>
+            <p>No notifications yet</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- === PROFILE === -->
+      <section id="section-profile" class="dashboard-section">
+        <div class="page-header">
+          <h1>Profile Settings</h1>
+          <p>Manage your organization details</p>
+        </div>
+        <div class="form-container">
+          <div class="profile-header-card card mb-xl">
+            <div class="profile-avatar-large" id="profile-avatar-large">R</div>
+            <div>
+              <div class="text-xl font-bold" id="profile-name-display">—</div>
+              <div class="text-muted text-sm" id="profile-email-display">—</div>
+              <div class="mt-sm"><span class="badge badge-green">Restaurant</span></div>
+            </div>
+          </div>
+          <div class="alert alert-info" id="profile-alert" style="display:none;"></div>
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Organization Name</label>
+                <input type="text" class="form-control" id="p-org" placeholder="Your Restaurant Name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="p-phone" placeholder="+1 234 567 8900" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-control" id="p-address" placeholder="123 Main Street, City" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Latitude</label>
+                <input type="number" step="any" class="form-control" id="p-lat" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Longitude</label>
+                <input type="number" step="any" class="form-control" id="p-lon" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DELETE MODAL -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Delete Listing</span>
+        <button class="modal-close" onclick="closeModal('delete-modal')">✕</button>
+      </div>
+      <p style="color:var(--clr-text-muted);margin-bottom:var(--spacing-xl);">Are you sure you want to delete this food listing? This action cannot be undone.</p>
+      <div class="flex gap-md justify-end">
+        <button class="btn btn-outline" onclick="closeModal('delete-modal')">Cancel</button>
+        <button class="btn" style="background:#ef4444;color:#fff;" id="confirm-delete-btn" onclick="confirmDelete()">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="edit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Edit Food Listing</span>
+        <button class="modal-close" onclick="closeModal('edit-modal')">✕</button>
+      </div>
+      <form id="edit-form" onsubmit="submitEdit(event)">
+        <div class="form-group">
+          <label class="form-label">Food Type</label>
+          <input id="edit-food-type" type="text" class="form-control" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Quantity</label>
+            <input id="edit-qty" type="number" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Unit</label>
+            <select id="edit-unit" class="form-control">
+              <option>kg</option><option>portions</option><option>liters</option><option>boxes</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="edit-desc" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="flex gap-md justify-end mt-lg">
+          <button type="button" class="btn btn-outline" onclick="closeModal('edit-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/main.js"></script>
+  <script src="../js/restaurant-dashboard.js"></script>
+</body>
+</html>

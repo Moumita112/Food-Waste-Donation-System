@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console – FoodBridge</title>
+  <meta name="description" content="System administration console for FoodBridge: monitor users, listings, donations, and platform health." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">🛡️</div>
+        Food<span style="color:var(--clr-primary)">Bridge</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Admin Overview</div>
+        <a href="admin-dashboard.html" class="sidebar-link active" id="nav-overview">
+          <span class="icon">📊</span> System Overview
+        </a>
+        <div class="sidebar-section-label">Platform Data</div>
+        <a href="#users" class="sidebar-link" id="nav-users" onclick="showSection('users', this)">
+          <span class="icon">👥</span> All Users
+          <span class="badge-count" id="users-count">0</span>
+        </a>
+        <a href="#food-listings" class="sidebar-link" id="nav-listings" onclick="showSection('food-listings', this)">
+          <span class="icon">🍽️</span> Food Listings
+          <span class="badge-count" id="listings-count">0</span>
+        </a>
+        <a href="#donations" class="sidebar-link" id="nav-donations" onclick="showSection('donations', this)">
+          <span class="icon">📦</span> Donation Tasks
+          <span class="badge-count" id="donations-count">0</span>
+        </a>
+        <div class="sidebar-section-label">Account</div>
+        <a href="#notifications" class="sidebar-link" id="nav-notifs" onclick="showSection('notifications', this)">
+          <span class="icon">🔔</span> Notifications
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">A</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebar-name">Administrator</div>
+            <div class="sidebar-user-role">System Admin</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block mt-md" onclick="logout()" style="justify-content:center;">
+          🚪 Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- Top bar -->
+      <div class="top-bar">
+        <button class="btn btn-ghost btn-icon" onclick="toggleSidebar()">☰</button>
+        <div class="flex items-center gap-sm" style="flex:1;margin-left:var(--spacing-lg);">
+          <span style="font-size:0.75rem;background:rgba(139,92,246,0.15);color:#a78bfa;padding:3px 10px;border-radius:var(--radius-full);font-weight:600;border:1px solid rgba(139,92,246,0.25);">🛡️ ADMIN MODE</span>
+        </div>
+        <div class="flex items-center gap-md">
+          <button class="btn btn-outline btn-sm" onclick="refreshAll()">🔄 Refresh</button>
+          <div class="notification-btn" onclick="showSection('notifications', document.getElementById('nav-notifs'))">🔔</div>
+        </div>
+      </div>
+
+      <!-- === SYSTEM OVERVIEW === -->
+      <section id="section-overview" class="dashboard-section active">
+        <div class="page-header">
+          <h1>System Overview 🛡️</h1>
+          <p>Real-time monitoring of the FoodBridge platform</p>
+        </div>
+
+        <!-- Primary Stats -->
+        <div class="grid grid-4 gap-lg mb-2xl" id="stats-grid">
+          <div class="stats-card animate-fade-in-up">
+            <div class="stat-icon green">🍽️</div>
+            <div>
+              <div class="stat-value gradient-text" id="stat-restaurants">—</div>
+              <div class="stat-label">Total Restaurants</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-100">
+            <div class="stat-icon orange">💚</div>
+            <div>
+              <div class="stat-value gradient-text-warm" id="stat-ngos">—</div>
+              <div class="stat-label">Active NGOs</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-200">
+            <div class="stat-icon teal">📦</div>
+            <div>
+              <div class="stat-value gradient-text" id="stat-listings">—</div>
+              <div class="stat-label">Available Listings</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-300">
+            <div class="stat-icon purple">✅</div>
+            <div>
+              <div class="stat-value" id="stat-donations" style="font-family:var(--font-primary);font-size:1.75rem;font-weight:800;">—</div>
+              <div class="stat-label">Confirmed Donations</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Impact Stats -->
+        <div class="grid grid-2 gap-lg mb-2xl">
+          <div class="stats-card" style="background:linear-gradient(145deg,rgba(34,197,94,0.08),rgba(20,184,166,0.05));border-color:rgba(34,197,94,0.15);">
+            <div class="stat-icon green">🌿</div>
+            <div>
+              <div class="stat-value gradient-text" id="stat-food-saved">—</div>
+              <div class="stat-label">Total kg Food Saved</div>
+            </div>
+          </div>
+          <div class="stats-card" style="background:linear-gradient(145deg,rgba(139,92,246,0.08),rgba(59,130,246,0.05));border-color:rgba(139,92,246,0.15);">
+            <div class="stat-icon purple">☁️</div>
+            <div>
+              <div class="stat-value" id="stat-co2" style="font-family:var(--font-primary);font-size:1.75rem;font-weight:800;background:linear-gradient(135deg,#8b5cf6,#6d28d9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">—</div>
+              <div class="stat-label">kg CO₂ Emissions Prevented</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tables Row -->
+        <div class="grid grid-2 gap-xl">
+          <!-- Recent Users -->
+          <div class="card">
+            <div class="flex justify-between items-center mb-lg">
+              <h3 style="font-size:1rem;font-weight:700;">Recent Users</h3>
+              <button class="btn btn-outline btn-sm" onclick="showSection('users', document.getElementById('nav-users'))">View All</button>
+            </div>
+            <div id="recent-users">
+              <div class="loading-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <!-- Recent Listings -->
+          <div class="card">
+            <div class="flex justify-between items-center mb-lg">
+              <h3 style="font-size:1rem;font-weight:700;">Recent Food Listings</h3>
+              <button class="btn btn-outline btn-sm" onclick="showSection('food-listings', document.getElementById('nav-listings'))">View All</button>
+            </div>
+            <div id="recent-listings">
+              <div class="loading-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === ALL USERS === -->
+      <section id="section-users" class="dashboard-section">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h1>All Users</h1>
+            <p>Manage restaurants, NGOs, and admins on the platform</p>
+          </div>
+          <div class="flex gap-sm">
+            <select class="form-control" id="user-role-filter" onchange="filterUsers()" style="width:auto;padding:0.5rem 1rem;">
+              <option value="">All Roles</option>
+              <option value="RESTAURANT">Restaurants</option>
+              <option value="NGO">NGOs</option>
+              <option value="ADMIN">Admins</option>
+            </select>
+            <div class="input-group">
+              <input type="text" placeholder="Search users..." id="user-search" oninput="searchUsers()" style="min-width:200px;" />
+              <span class="input-addon">🔍</span>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Organization</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:3rem;">
+                <div class="loading-state"><div class="spinner spinner-lg"></div></div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- === ALL FOOD LISTINGS === -->
+      <section id="section-food-listings" class="dashboard-section">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h1>All Food Listings</h1>
+            <p>Monitor all food donations across the platform</p>
+          </div>
+          <div class="flex gap-sm">
+            <select class="form-control" id="listing-status-filter" onchange="filterAdminListings()" style="width:auto;padding:0.5rem 1rem;">
+              <option value="">All Status</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="CLAIMED">Claimed</option>
+              <option value="DELIVERED">Delivered</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Food Type</th>
+                <th>Restaurant</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Pickup Deadline</th>
+                <th>Listed On</th>
+              </tr>
+            </thead>
+            <tbody id="listings-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:3rem;">
+                <div class="loading-state"><div class="spinner spinner-lg"></div></div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- === DONATION TASKS === -->
+      <section id="section-donations" class="dashboard-section">
+        <div class="page-header flex justify-between items-center">
+          <div>
+            <h1>Donation Tasks</h1>
+            <p>Track all food pickup and delivery tasks across the platform</p>
+          </div>
+          <div class="flex gap-sm">
+            <select class="form-control" id="task-status-filter" onchange="filterAdminTasks()" style="width:auto;padding:0.5rem 1rem;">
+              <option value="">All Status</option>
+              <option value="PENDING">Pending</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="COMPLETED">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Food</th>
+                <th>Restaurant</th>
+                <th>NGO</th>
+                <th>Status</th>
+                <th>Pickup ETA</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="donations-tbody">
+              <tr><td colspan="7" style="text-align:center;padding:3rem;">
+                <div class="loading-state"><div class="spinner spinner-lg"></div></div>
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- === NOTIFICATIONS === -->
+      <section id="section-notifications" class="dashboard-section">
+        <div class="page-header">
+          <h1>System Notifications</h1>
+          <p>Platform activity and alerts</p>
+        </div>
+        <div class="notifications-list" id="notifications-list">
+          <div class="empty-state" style="padding:3rem;">
+            <div class="empty-icon">🔔</div>
+            <p>No system notifications</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/main.js"></script>
+  <script src="../js/admin-dashboard.js"></script>
+</body>
+</html>

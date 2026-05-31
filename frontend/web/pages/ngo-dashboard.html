@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO Dashboard – FoodBridge</title>
+  <meta name="description" content="Find and claim surplus food donations near your NGO with FoodBridge." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+  <div class="dashboard-layout">
+
+    <!-- ═══════════════════════════════════════════
+         SIDEBAR
+    ═══════════════════════════════════════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="icon" style="background:linear-gradient(135deg,#f97316,#dc6a0a);">🍃</div>
+        Food<span style="color:var(--clr-primary)">Bridge</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <a href="ngo-dashboard.html" class="sidebar-link active" id="nav-overview">
+          <span class="icon">📊</span> Dashboard
+        </a>
+
+        <div class="sidebar-section-label">Food Discovery</div>
+        <a href="#browse" class="sidebar-link" id="nav-browse" onclick="showSection('browse', this)">
+          <span class="icon">🗺️</span> Browse Nearby
+          <span class="badge-count" id="available-count">0</span>
+        </a>
+
+        <div class="sidebar-section-label">My Tasks</div>
+        <a href="#my-tasks" class="sidebar-link" id="nav-tasks" onclick="showSection('my-tasks', this)">
+          <span class="icon">📋</span> Donation Tasks
+          <span class="badge-count" id="tasks-count">0</span>
+        </a>
+
+        <div class="sidebar-section-label">Account</div>
+        <a href="#notifications" class="sidebar-link" id="nav-notifs" onclick="showSection('notifications', this)">
+          <span class="icon">🔔</span> Notifications
+          <span class="badge-count" id="notif-count" style="display:none;background:var(--clr-accent)">0</span>
+        </a>
+        <a href="#profile" class="sidebar-link" id="nav-profile" onclick="showSection('profile', this)">
+          <span class="icon">👤</span> Profile Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar" id="sidebar-avatar" style="background:linear-gradient(135deg,#f97316,#dc6a0a);">N</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebar-name">NGO</div>
+            <div class="sidebar-user-role">💚 NGO Organization</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block mt-md" onclick="logout()" style="justify-content:center;gap:6px;">
+          🚪 Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- ═══════════════════════════════════════════
+         MAIN CONTENT
+    ═══════════════════════════════════════════ -->
+    <main class="main-content">
+
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <button class="btn btn-ghost btn-icon" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+        <div style="flex:1"></div>
+        <div class="flex items-center gap-md">
+          <div class="notification-btn" id="notif-bell" onclick="showSection('notifications', document.getElementById('nav-notifs'))" title="Notifications">
+            🔔<div class="notification-dot" id="notif-dot"></div>
+          </div>
+          <div class="sidebar-avatar" id="topbar-avatar" style="background:linear-gradient(135deg,#f97316,#dc6a0a);cursor:pointer;" onclick="showSection('profile', document.getElementById('nav-profile'))" title="Your Profile">N</div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════ OVERVIEW ═══════════════════ -->
+      <section id="section-overview" class="dashboard-section active">
+        <div class="page-header">
+          <h1>Hello, Impact Maker! 💚</h1>
+          <p>Find surplus food near you and make a difference in your community.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-4 gap-lg mb-2xl">
+          <div class="stats-card animate-fade-in-up">
+            <div class="stat-icon green">🍽️</div>
+            <div>
+              <div class="stat-value gradient-text" id="stat-available">—</div>
+              <div class="stat-label">Available Nearby</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-100">
+            <div class="stat-icon orange">📋</div>
+            <div>
+              <div class="stat-value gradient-text-warm" id="stat-pending">—</div>
+              <div class="stat-label">Pending Pickups</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-200">
+            <div class="stat-icon teal">✅</div>
+            <div>
+              <div class="stat-value gradient-text" id="stat-completed">—</div>
+              <div class="stat-label">Completed Pickups</div>
+            </div>
+          </div>
+          <div class="stats-card animate-fade-in-up delay-300">
+            <div class="stat-icon purple">🌱</div>
+            <div>
+              <div class="stat-value gradient-text-purple" id="stat-impact">—</div>
+              <div class="stat-label">kg Food Retrieved</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Cards -->
+        <div class="grid grid-2 gap-xl">
+          <div class="card">
+            <div class="flex justify-between items-center mb-lg">
+              <h3 style="font-size:0.95rem;font-weight:700;display:flex;align-items:center;gap:8px;">📍 Food Available Nearby</h3>
+              <button class="btn btn-outline btn-sm" onclick="showSection('browse', document.getElementById('nav-browse'))">Browse All</button>
+            </div>
+            <div id="quick-available">
+              <div class="loading-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center mb-lg">
+              <h3 style="font-size:0.95rem;font-weight:700;display:flex;align-items:center;gap:8px;">📋 My Active Tasks</h3>
+              <button class="btn btn-outline btn-sm" onclick="showSection('my-tasks', document.getElementById('nav-tasks'))">View All</button>
+            </div>
+            <div id="quick-tasks">
+              <div class="loading-state"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ BROWSE NEARBY ═══════════════════ -->
+      <section id="section-browse" class="dashboard-section">
+        <div class="page-header">
+          <h1>🗺️ Browse Nearby Food</h1>
+          <p>Find surplus food available in your area and claim what you need</p>
+        </div>
+
+        <!-- Search Filter Bar -->
+        <div class="filters-bar mb-xl">
+          <div class="flex gap-sm items-center flex-wrap">
+            <div class="input-group" style="width:140px;">
+              <input type="number" id="radius-input" placeholder="Radius" value="10" min="1" max="100" />
+              <span class="input-addon">km</span>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="loadNearbyFood()">🔍 Search</button>
+            <button class="btn btn-outline btn-sm" onclick="useMyLocation()">📍 My Location</button>
+          </div>
+          <div class="input-group" style="max-width:260px;">
+            <input type="text" placeholder="Search food type..." id="search-browse" oninput="filterBrowse()" />
+            <span class="input-addon">🔍</span>
+          </div>
+        </div>
+
+        <!-- Location display -->
+        <div class="location-bar mb-xl" id="location-bar">
+          <span>📍</span>
+          <span id="location-text">Location not set — use the button above or allow browser location</span>
+        </div>
+
+        <!-- Food Cards -->
+        <div class="food-cards-grid" id="browse-grid">
+          <div class="empty-state full-width">
+            <div class="empty-icon">🗺️</div>
+            <p>Set your location to discover food nearby</p>
+            <button class="btn btn-primary btn-sm mt-md" onclick="useMyLocation()">📍 Get My Location</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ MY TASKS ═══════════════════ -->
+      <section id="section-my-tasks" class="dashboard-section">
+        <div class="page-header">
+          <h1>📋 My Donation Tasks</h1>
+          <p>Manage your active and completed food pickups</p>
+        </div>
+
+        <div class="tabs mb-xl" id="tasks-tabs">
+          <button class="tab-btn active" onclick="filterTasks('ALL', this)">All Tasks</button>
+          <button class="tab-btn" onclick="filterTasks('PENDING', this)">⏳ Pending</button>
+          <button class="tab-btn" onclick="filterTasks('CONFIRMED', this)">✅ Confirmed</button>
+          <button class="tab-btn" onclick="filterTasks('COMPLETED', this)">🎉 Completed</button>
+        </div>
+
+        <div id="tasks-container" class="tasks-list">
+          <div class="loading-state"><div class="spinner spinner-lg"></div></div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ NOTIFICATIONS ═══════════════════ -->
+      <section id="section-notifications" class="dashboard-section">
+        <div class="page-header flex justify-between items-center" style="flex-wrap:wrap;gap:var(--sp-md);">
+          <div>
+            <h1>🔔 Notifications</h1>
+            <p>Real-time updates about food available near you</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="markAllRead()">✓ Mark All as Read</button>
+        </div>
+        <div class="notifications-list" id="notifications-list">
+          <div class="empty-state" style="padding:3rem;">
+            <div class="empty-icon">🔔</div>
+            <p>No notifications yet</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════════ PROFILE ═══════════════════ -->
+      <section id="section-profile" class="dashboard-section">
+        <div class="page-header">
+          <h1>👤 NGO Profile</h1>
+          <p>Manage your organization details</p>
+        </div>
+        <div class="form-container">
+          <!-- Profile Header Card -->
+          <div class="profile-header-card card mb-xl" style="background:linear-gradient(145deg,rgba(249,115,22,0.06),rgba(234,179,8,0.04));border-color:rgba(249,115,22,0.15);">
+            <div class="profile-avatar-large" id="profile-avatar-large" style="background:linear-gradient(135deg,#f97316,#dc6a0a);box-shadow:0 8px 24px rgba(249,115,22,0.3);">N</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:1.25rem;font-weight:800;font-family:var(--font-primary);" id="profile-name-display">—</div>
+              <div style="color:var(--clr-text-muted);font-size:0.875rem;margin-top:3px;" id="profile-email-display">—</div>
+              <div style="margin-top:8px;">
+                <span class="badge badge-orange">💚 NGO Organization</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info" id="profile-alert" style="display:none;"></div>
+
+          <form id="profile-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Organization Name</label>
+                <input type="text" class="form-control" id="p-org" placeholder="Your NGO Name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="p-phone" placeholder="+1 234 567 8900" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-control" id="p-address" placeholder="123 Main Street, City, State" />
+            </div>
+            <div class="flex gap-md" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════ CLAIM MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="claim-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">📦 Claim Food Donation</span>
+        <button class="modal-close" onclick="closeModal('claim-modal')">✕</button>
+      </div>
+      <div id="claim-food-info" class="mb-xl"></div>
+      <form id="claim-form" onsubmit="submitClaim(event)" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="claim-pickup-time">Estimated Pickup Time</label>
+          <input id="claim-pickup-time" type="datetime-local" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="claim-notes">Pickup Notes</label>
+          <textarea id="claim-notes" class="form-control" rows="3" placeholder="Any special instructions or notes for the restaurant..."></textarea>
+        </div>
+        <div class="flex gap-md justify-end">
+          <button type="button" class="btn btn-outline" onclick="closeModal('claim-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">✅ Confirm Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CONFIRM PICKUP MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">🎉 Confirm Pickup Completion</span>
+        <button class="modal-close" onclick="closeModal('confirm-modal')">✕</button>
+      </div>
+      <p style="color:var(--clr-text-muted);margin-bottom:var(--sp-xl);line-height:1.7;">
+        Confirm that you have successfully picked up this food donation. This will mark the donation as <strong style="color:var(--clr-primary)">COMPLETED</strong> and update your impact metrics.
+      </p>
+      <div id="confirm-task-info" class="mb-xl"></div>
+      <div class="flex gap-md justify-end">
+        <button class="btn btn-outline" onclick="closeModal('confirm-modal')">Cancel</button>
+        <button class="btn btn-primary" id="confirm-pickup-btn" onclick="finishPickup()">
+          ✅ Confirm Pickup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="../js/main.js"></script>
+  <script src="../js/ngo-dashboard.js"></script>
+</body>
+</html>

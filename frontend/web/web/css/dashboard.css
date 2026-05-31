@@ -1,0 +1,263 @@
+/* ===================================================
+   Dashboard Shared Styles
+   =================================================== */
+
+/* Top Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-md) var(--spacing-2xl) var(--spacing-md) 0;
+  margin-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--clr-border);
+  margin-left: calc(-1 * var(--spacing-2xl));
+  padding-left: var(--spacing-2xl);
+  margin-right: calc(-1 * var(--spacing-2xl));
+  padding-right: var(--spacing-2xl);
+}
+
+/* Dashboard Section visibility */
+.dashboard-section { display: none; }
+.dashboard-section.active { display: block; animation: fadeInUp 0.4s ease; }
+
+/* Filters Bar */
+.filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+/* Filter Buttons */
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--clr-text-muted);
+  background: transparent;
+  border: 1px solid var(--clr-border);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.filter-btn:hover { border-color: var(--clr-primary); color: var(--clr-primary); background: var(--clr-primary-glow); }
+.filter-btn.active { background: var(--clr-primary); color: #fff; border-color: var(--clr-primary); box-shadow: 0 4px 12px rgba(34,197,94,0.3); }
+
+/* Food Cards Grid */
+.food-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-xl);
+}
+
+/* Empty / Loading States */
+.empty-state {
+  text-align: center;
+  padding: var(--spacing-2xl);
+  color: var(--clr-text-dim);
+  font-size: 0.9rem;
+}
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: var(--spacing-md);
+  display: block;
+}
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--spacing-2xl);
+}
+.full-width { grid-column: 1 / -1; }
+
+/* Food Card specific */
+.food-card-distance {
+  font-size: 0.78rem;
+  color: var(--clr-primary);
+  font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* Form Container */
+.form-container {
+  max-width: 720px;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-2xl);
+}
+
+/* Quick chips */
+.food-category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--clr-text-muted);
+  background: var(--clr-bg2);
+  border: 1px solid var(--clr-border);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.chip:hover {
+  border-color: var(--clr-primary);
+  color: var(--clr-primary);
+  background: var(--clr-primary-glow);
+}
+
+/* Tasks List */
+.tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+.task-card {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  transition: all var(--transition-base);
+}
+.task-card:hover { border-color: var(--clr-border-hover); box-shadow: var(--shadow-primary); }
+.task-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-lg);
+}
+.task-food-name { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+.task-restaurant { font-size: 0.82rem; color: var(--clr-text-muted); }
+.task-meta {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--clr-bg2);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+  font-size: 0.82rem;
+}
+.task-meta-item .label { color: var(--clr-text-dim); margin-bottom: 2px; }
+.task-meta-item .value { font-weight: 600; color: var(--clr-text); }
+.task-actions { display: flex; gap: var(--spacing-sm); justify-content: flex-end; }
+
+/* Notifications List */
+.notifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+.notif-item:hover { border-color: var(--clr-border-hover); background: rgba(34,197,94,0.04); }
+.notif-item.unread { border-left: 3px solid var(--clr-primary); }
+.notif-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+.notif-message { font-size: 0.88rem; color: var(--clr-text); line-height: 1.5; }
+.notif-time { font-size: 0.76rem; color: var(--clr-text-dim); margin-top: 4px; }
+.notif-unread-dot {
+  width: 8px; height: 8px;
+  background: var(--clr-primary);
+  border-radius: 50%; flex-shrink: 0; margin-top: 7px; margin-left: auto;
+}
+
+/* Profile */
+.profile-header-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xl);
+}
+.profile-avatar-large {
+  width: 72px; height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--clr-primary), var(--clr-teal));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+
+/* Impact Visual */
+.impact-meter { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+.im-row { display: flex; flex-direction: column; gap: 8px; }
+.im-label { font-size: 0.82rem; color: var(--clr-text-muted); }
+.im-bar  { display: flex; align-items: center; gap: var(--spacing-md); }
+.im-value { font-size: 0.82rem; font-weight: 600; white-space: nowrap; min-width: 60px; text-align: right; }
+.tree-equivalent {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: rgba(34,197,94,0.06);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem; color: var(--clr-text-muted);
+}
+.tree-icon { font-size: 1.4rem; }
+
+/* Location bar */
+.location-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: rgba(34,197,94,0.06);
+  border: 1px solid rgba(34,197,94,0.15);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  color: var(--clr-primary-light);
+}
+
+/* Quick listing item in overview */
+.quick-listing-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) 0;
+  border-bottom: 1px solid var(--clr-border);
+}
+.quick-listing-item:last-child { border-bottom: none; }
+.qli-icon { font-size: 1.4rem; flex-shrink: 0; }
+.qli-info { flex: 1; min-width: 0; }
+.qli-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qli-meta { font-size: 0.76rem; color: var(--clr-text-dim); }
+
+/* Textarea */
+textarea.form-control { resize: vertical; min-height: 80px; }
+
+/* Admin table row colors */
+.role-badge-restaurant { background: rgba(34,197,94,0.12);  color: var(--clr-primary); }
+.role-badge-ngo        { background: rgba(249,115,22,0.12); color: var(--clr-accent); }
+.role-badge-admin      { background: rgba(139,92,246,0.12); color: #a78bfa; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .task-meta { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 768px) {
+  .top-bar { padding: var(--spacing-md); margin: 0 calc(-1 * var(--spacing-lg)); padding: var(--spacing-md) var(--spacing-lg); }
+  .grid-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .food-cards-grid { grid-template-columns: 1fr; }
+  .form-container { padding: var(--spacing-lg); }
+  .task-meta { grid-template-columns: 1fr 1fr; }
+  .filters-bar { flex-direction: column; align-items: stretch; }
+}

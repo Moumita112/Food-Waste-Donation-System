@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # PostgreSQL with PostGIS
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: foodwaste-postgres
+    environment:
+      POSTGRES_DB: foodwaste_db
+      POSTGRES_USER: foodwaste_user
+      POSTGRES_PASSWORD: foodwaste_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - foodwaste-network
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    container_name: foodwaste-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - foodwaste-network
+
+  # Spring Boot Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: foodwaste-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/foodwaste_db
+      SPRING_DATASOURCE_USERNAME: foodwaste_user
+      SPRING_DATASOURCE_PASSWORD: foodwaste_password
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - foodwaste-network
+
+  # Nginx for reverse proxy (optional)
+  nginx:
+    image: nginx:alpine
+    container_name: foodwaste-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - app
+    networks:
+      - foodwaste-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  foodwaste-network:
+    driver: bridge
